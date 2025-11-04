@@ -1,0 +1,102 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ===== Base HTML and Body ===== */
+html {
+  /* Set light as the default color-scheme */
+  color-scheme: light;
+}
+
+html.dark {
+  /* Switch to dark when the 'dark' class is present */
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow-x: hidden; /* Prevent horizontal scroll */
+  overflow-y: auto; /* Single vertical scrollbar */
+  scroll-behavior: smooth;
+
+  /* --- UPDATED: Default (light mode) styles --- */
+  background-color: #f8fafc; /* bg-slate-50 */
+  color: #0f172a; /* text-slate-900 */
+  /* --- End Update --- */
+
+  font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* --- UPDATED: Dark mode styles (applied via class) --- */
+body.dark {
+  background-color: #0f172a; /* bg-slate-900 */
+  color: #f1f5f9; /* text-gray-100 */
+}
+/* --- End Update --- */
+
+
+/* ===== Root Container ===== */
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  width: 100%;
+  overflow-x: hidden; /* Prevent double scroll horizontally */
+  overflow-y: visible; /* Let body handle scrolling */
+}
+
+/* ===== Scrollbar Styling ===== */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  /* --- UPDATED: Light mode scrollbar track --- */
+  background: #f1f5f9; /* bg-slate-100 */
+}
+/* --- UPDATED: Dark mode scrollbar track --- */
+body.dark ::-webkit-scrollbar-track {
+  background: #0f172a; /* bg-slate-900 */
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(to bottom, #6366f1, #14b8a6);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(to bottom, #818cf8, #2dd4bf);
+}
+
+/* ===== Smooth Fade-In Animation ===== */
+.fade-in {
+  animation: fadeIn 0.6s ease-in-out forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ===== Container Consistency ===== */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+/* ===== Selection Color ===== */
+::selection {
+  background: #6366f1;
+  color: #fff;
+}
