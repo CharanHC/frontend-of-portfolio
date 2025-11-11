@@ -6,7 +6,7 @@ import { Code, Star, Briefcase, ArrowRight, Download, Mail, User } from "lucide-
 
 // Placeholder for the profile image (cannot import local assets)
 // Using a placeholder that fits the dark theme
-const PROFILE_IMAGE_URL = "src/assets/images/charan-profile.jpeg";
+const PROFILE_IMAGE_URL = "/charan-profile.jpeg";
 const FALLBACK_ICON = User;
 
 // ===== BIO TEXT (Updated to use JSX for cleaner formatting and styling) =====
