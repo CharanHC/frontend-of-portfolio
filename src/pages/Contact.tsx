@@ -47,7 +47,7 @@ export default function Contact() {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
-  // ✅ Correct Backend URL
+  // ✅ Backend URL (auto switch)
   const API_URL =
     import.meta.env.MODE === "development"
       ? "http://localhost:5000/api/contact"
@@ -69,14 +69,10 @@ export default function Contact() {
     if (errors[name]) setErrors({ ...errors, [name]: "" });
   };
 
-  // ✅ FIXED fetch function (NO 's' variable)
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validateForm()) return;
     setStatus("sending");
-
-    console.log("📌 Sending request to:", API_URL);
-    console.log("📩 Form Data:", form);
 
     try {
       const res = await fetch(API_URL, {
@@ -85,19 +81,13 @@ export default function Contact() {
         body: JSON.stringify(form),
       });
 
-      console.log("🔍 Response Status:", res.status);
-
       const data = await res.json();
-      console.log("✅ Response Data:", data);
 
       if (res.ok && data.success) {
         setStatus("sent");
         setForm({ name: "", email: "", message: "" });
-      } else {
-        setStatus("error");
-      }
-    } catch (err) {
-      console.error("❌ Fetch Error:", err);
+      } else setStatus("error");
+    } catch {
       setStatus("error");
     } finally {
       setTimeout(() => setStatus("idle"), 4000);
@@ -122,6 +112,7 @@ export default function Contact() {
             transition: background-color 9999s ease-in-out 0s !important;
           }
 
+          /* Neon Glow Focus Effect */
           input:focus, textarea:focus {
             box-shadow: 0 0 10px #22d3ee, 0 0 20px #38bdf8, 0 0 30px #0ea5e9;
             border-color: #22d3ee !important;
@@ -131,7 +122,7 @@ export default function Contact() {
       </style>
 
       <div className="max-w-6xl w-full">
-
+        {/* HEADER */}
         <motion.h2
           id="contact-heading"
           variants={itemVariants}
@@ -161,7 +152,7 @@ export default function Contact() {
           viewport={{ once: true }}
           className="grid grid-cols-1 md:grid-cols-2 gap-10"
         >
-          {/* LEFT */}
+          {/* LEFT — CONTACT LINKS */}
           <motion.div
             variants={itemVariants}
             className="p-6 bg-slate-800 rounded-xl shadow-md border border-slate-700 flex flex-col"
@@ -193,7 +184,7 @@ export default function Contact() {
             </div>
           </motion.div>
 
-          {/* RIGHT FORM */}
+          {/* RIGHT — CONTACT FORM */}
           <motion.form
             onSubmit={handleSubmit}
             variants={formVariants}
@@ -222,7 +213,9 @@ export default function Contact() {
                       value={form[field as keyof Form]}
                       onChange={handleChange}
                       required
-                      className="w-full px-4 py-3 border rounded-lg bg-slate-700 border-slate-600 text-gray-200 placeholder-gray-400"
+                      className={`w-full px-4 py-3 border rounded-lg bg-slate-700 border-slate-600 text-gray-200 placeholder-gray-400 transition-all duration-300 ${
+                        errors[field] ? "border-red-500" : "focus:ring-2 focus:ring-cyan-400"
+                      }`}
                       placeholder={`Enter your ${field}`}
                     />
                   ) : (
@@ -233,8 +226,8 @@ export default function Contact() {
                       onChange={handleChange}
                       rows={5}
                       required
-                      className="w-full px-4 py-3 border rounded-lg bg-slate-700 border-slate-600 text-gray-200 placeholder-gray-400"
-                      placeholder="Tell me about your project..."
+                      className="w-full px-4 py-3 border rounded-lg bg-slate-700 border-slate-600 text-gray-200 placeholder-gray-400 focus:ring-2 focus:ring-cyan-400 transition-all duration-300"
+                      placeholder="Tell me about your project or opportunity..."
                     />
                   )}
                   {errors[field] && <p className="mt-1 text-sm text-red-500">{errors[field]}</p>}
@@ -245,14 +238,41 @@ export default function Contact() {
             <motion.button
               type="submit"
               disabled={status === "sending"}
-              className="w-full flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-medium bg-gradient-to-r from-cyan-400 via-sky-400 to-teal-400 text-white"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              className={`w-full flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-medium transition-all duration-200 ${
+                status === "sending"
+                  ? "bg-gray-600 cursor-not-allowed"
+                  : "bg-gradient-to-r from-cyan-400 via-sky-400 to-teal-400 hover:from-cyan-500 hover:to-teal-500"
+              } text-white shadow-lg`}
             >
+              {status === "sending" && (
+                <motion.div
+                  animate={{ rotate: 360 }}
+                  transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                  className="w-4 h-4 border-2 border-white border-t-transparent rounded-full"
+                />
+              )}
               {status === "sending" ? "Sending..." : "Let's Connect"}
             </motion.button>
 
             {status !== "idle" && (
-              <motion.div className="text-center text-sm">
-                {status === "sent" ? "✅ Message sent successfully!" : "❌ Failed to send!"}
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className={`p-3 rounded-lg text-center text-sm font-medium ${
+                  status === "sent"
+                    ? "bg-green-900/20 border border-green-800 text-green-300"
+                    : status === "error"
+                    ? "bg-red-900/20 border border-red-800 text-red-300"
+                    : ""
+                }`}
+              >
+                {status === "sent"
+                  ? "✅ Message sent successfully! I’ll get back to you soon."
+                  : status === "error"
+                  ? "❌ Failed to send. Please ensure the server is live and accessible."
+                  : ""}
               </motion.div>
             )}
           </motion.form>
